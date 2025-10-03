@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайна Волшебного Разума — Квест с таймером и рейтингом</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark: #0f0f1b;
+            --darker: #070710;
+            --accent: #f1c40f;
+            --red: #e74c3c;
+            --blue: #3498db;
+            --green: #2ecc71;
+            --text: #f0f0f0;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=2000') no-repeat center fixed;
+            background-size: cover;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: rgba(15, 15, 27, 0.9);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            box-shadow: var(--shadow);
+        }
+
+        /* Шапка */
+        header {
+            text-align: center;
+            padding: 2rem 0;
+            border-bottom: 3px solid var(--accent);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #f1c40f, #e67e22);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--text);
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-box i {
+            color: var(--accent);
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f1c40f, #e67e22);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Уровни квеста */
+        .quest-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .level {
+            background: rgba(30, 30, 50, 0.7);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(241, 196, 15, 0.1), transparent);
+            z-index: 0;
+        }
+
+        .level:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .level.locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .level.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            z-index: 1;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--accent);
+            position: relative;
+            z-index: 1;
+        }
+
+        .level-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .level-number {
+            background: var(--red);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .level-content {
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .question {
+            font-weight: bold;
+            margin: 1rem 0;
+            color: var(--text);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            margin: 0.5rem 0 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: white;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #e67e22, #f1c40f);
+            color: #000;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        .hint-btn {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--text);
+            border: 1px solid var(--blue);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .hint-btn:hover {
+            background: rgba(52, 152, 219, 0.4);
+        }
+
+        .hint {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid var(--blue);
+            font-style: italic;
+            border-radius: 0 5px 5px 0;
+        }
+
+        /* Рекламный блок */
+        .ad-container {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            text-align: center;
+            border: 1px dashed var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ad-container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, transparent, rgba(241, 196, 15, 0.1), transparent);
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        .ad-title {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ad-subtitle {
+            color: var(--text);
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ad-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ad-product {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .ad-product:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .ad-product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--red);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .ad-product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .ad-product:hover .ad-product-image {
+            transform: scale(1.1);
+        }
+
+        .ad-product-info {
+            padding: 1rem;
+            color: #333;
+        }
+
+        .ad-product-title {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        .ad-product-price {
+            font-weight: bold;
+            color: var(--red);
+            font-size: 1.2rem;
+        }
+
+        .ad-product-old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+
+        .ad-product-button {
+            display: block;
+            background: linear-gradient(45deg, #f1c40f, #e67e22);
+            color: #000;
+            text-align: center;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .ad-product-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Блок доната */
+        .donate-container {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(241, 196, 15, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            border: 1px dashed var(--accent);
+            position: relative;
+        }
+
+        .donate-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(241, 196, 15, 0.1), transparent);
+            z-index: 0;
+        }
+
+        .donate-title {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .donate-subtitle {
+            color: var(--text);
+            opacity: 0.8;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .donate-methods {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .donate-method {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 180px;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .donate-method.sber {
+            background: linear-gradient(45deg, rgba(26, 159, 41, 0.7), rgba(26, 159, 41, 0.4));
+        }
+
+        .donate-method.tinkoff {
+            background: linear-gradient(45deg, rgba(255, 221, 45, 0.7), rgba(255, 221, 45, 0.4));
+            color: #333;
+        }
+
+        .donate-method.yoomoney {
+            background: linear-gradient(45deg, rgba(123, 104, 238, 0.7), rgba(123, 104, 238, 0.4));
+        }
+
+        .donate-method:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .donate-method i {
+            font-size: 1.5rem;
+        }
+
+        /* Таблица лидеров */
+        .leaderboard-container {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            border: 1px dashed var(--accent);
+            position: relative;
+        }
+
+        .leaderboard-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            z-index: 0;
+        }
+
+        .leaderboard-title {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            position: relative;
+            z-index: 1;
+        }
+
+        .leaderboard-table th {
+            background: rgba(52, 152, 219, 0.3);
+            padding: 0.8rem;
+            text-align: left;
+        }
+
+        .leaderboard-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-table tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .leaderboard-table tr:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .leaderboard-rank {
+            font-weight: bold;
+            color: var(--accent);
+            width: 50px;
+        }
+
+        .leaderboard-name {
+            font-weight: bold;
+        }
+
+        .leaderboard-time {
+            text-align: right;
+            font-family: monospace;
+        }
+
+        /* Подвал */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--accent);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(241, 196, 15, 0.05));
+            z-index: 0;
+        }
+
+        footer p {
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .ad-products {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .donate-methods {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .donate-method {
+                width: 100%;
+            }
+            
+            .leaderboard-table {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .ad-products {
+                grid-template-columns: 1fr;
+            }
+            
+            .leaderboard-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ТАЙНА ВОЛШЕБНОГО РАЗУМА</h1>
+            <p class="subtitle">Сможешь ли ты раскрыть секрет, который сводил с ума всех, кто к нему прикасался?</p>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <i class="fas fa-users"></i>
+                    <span id="visitorCount">0</span> посетителей
+                </div>
+                <div class="stat-box">
+                    <i class="fas fa-stopwatch"></i>
+                    <span id="timer">00:00:00</span>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+        </header>
+        
+        <div class="quest-container">
+            <!-- Уровень 1 -->
+            <div class="level" id="level1">
+                <div class="level-header">
+                    <h2 class="level-title">Вход в пещеру</h2>
+                    <span class="level-number">1</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы стоите перед входом в древнюю пещеру, где, по легенде, спрятан Древний Разум. На мшистых камнях выгравирована надпись:</p>
+                    <p class="question">"Только тот, кто знает начало всех вещей, может войти. Что было в начале?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о самом первом, что приходит на ум.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="слово">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Вспомните библейскую фразу: "В начале было..."
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 2 -->
+            <div class="level locked" id="level2">
+                <div class="level-header">
+                    <h2 class="level-title">Темный коридор</h2>
+                    <span class="level-number">2</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы прошли внутрь, но коридор внезапно разделился на три пути. На стене начертано:</p>
+                    <p class="question">"Выбери путь мудрости: не первый, не последний, но тот, что в золотой середине. Какое число откроет путь?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о последовательности.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="42">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Вспомните известную последовательность Фибоначчи: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55... Какое число будет посередине между 34 и 55?
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 3 -->
+            <div class="level locked" id="level3">
+                <div class="level-header">
+                    <h2 class="level-title">Зал зеркал</h2>
+                    <span class="level-number">3</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы попали в зал, где стены покрыты зеркалами. Ваше отражение искажается и множится. На полу вы видите надпись:</p>
+                    <p class="question">"Я вижу города, но не дома; леса, но не деревья; реки, но не воду. Что я?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о способе представления информации.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="карта">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это объект, который показывает обобщенную информацию о местности.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 4 -->
+            <div class="level locked" id="level4">
+                <div class="level-header">
+                    <h2 class="level-title">Комбинация сейфа</h2>
+                    <span class="level-number">4</span>
+                </div>
+                <div class="level-content">
+                    <p>Перед вами древний сейф с цифровым замком. Рядом лежит записка:</p>
+                    <p class="question">"Код - это год, когда Колумб открыл Америку минус год падения Рима. Какая комбинация откроет сейф?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: вам нужно знать две исторические даты.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="1016">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Колумб открыл Америку в 1492 году, Рим пал в 476 году. 
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 5 -->
+            <div class="level locked" id="level5">
+                <div class="level-header">
+                    <h2 class="level-title">Мега путь</h2>
+                    <span class="level-number">5</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы стоите перед алтарем, на котором должен лежать Золотой глаз. Но вместо него только надпись:</p>
+                    <p class="question">"Что проходит через города и поля, но никогда не двигается с места?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: Ты стоишь она всё та же.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="дорога">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это всегда видно в навигаторе.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 6 -->
+            <div class="level locked" id="level6">
+                <div class="level-header">
+                    <h2 class="level-title">Тайная комната</h2>
+                    <span class="level-number">6</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы нашли скрытую дверь с загадочным символом. Надпись гласит:</p>
+                    <p class="question">"Я летаю без крыльев, плачу без глаз. Что я?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о природных явлениях.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="облако">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Исчезаю в земле — дарую жизнь вновь..
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 7 -->
+            <div class="level locked" id="level7">
+                <div class="level-header">
+                    <h2 class="level-title">Лабиринт теней</h2>
+                    <span class="level-number">7</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы попали в лабиринт, где стены меняют положение. На полу вы видите надпись:</p>
+                    <p class="question">"Что может путешествовать по миру, оставаясь в углу?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о предметах в доме.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="почтовая марка">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это маленький предмет, который можно найти на почте.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 8 -->
+            <div class="level locked" id="level8">
+                <div class="level-header">
+                    <h2 class="level-title">Зал загадок</h2>
+                    <span class="level-number">8</span>
+                </div>
+                <div class="level-content">
+                    <p>В центре зала стоит пьедестал с надписью:</p>
+                    <p class="question">"Я не живой, но могу расти; у меня нет легких, но мне нужен воздух; у меня нет рта, но вода убивает меня. Что я?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о природных явлениях.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="огонь">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это то, что дает тепло и свет, но может быть опасным.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 9 -->
+            <div class="level locked" id="level9">
+                <div class="level-header">
+                    <h2 class="level-title">Комната иллюзий</h2>
+                    <span class="level-number">9</span>
+                </div>
+                <div class="level-content">
+                    <p>Вы видите перед собой три одинаковые двери. Над ними надпись:</p>
+                    <p class="question">"Что принадлежит вам, но другие используют его чаще, чем вы?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о чем-то личном.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="имя">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это слово, которое идентифицирует вас, но чаще его произносят другие люди.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Уровень 10 -->
+            <div class="level locked" id="level10">
+                <div class="level-header">
+                    <h2 class="level-title">Финальная загадка</h2>
+                    <span class="level-number">10</span>
+                </div>
+                <div class="level-content">
+                    <p>Перед вами появляется древний свиток с последней загадкой:</p>
+                    <p class="question">"Чем больше вы берете, тем больше вы оставляете позади. Что это?"</p>
+                    <p><i class="fas fa-lightbulb" style="color: var(--accent);"></i> Подсказка: подумайте о том, что остается после вас.</p>
+                    <input type="text" class="answer-input" placeholder="Ваш ответ..." data-answer="шаги">
+                    <button class="submit-btn"><i class="fas fa-check"></i> Проверить ответ</button>
+                    <button class="hint-btn"><i class="fas fa-question-circle"></i> Подсказка</button>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> Это то, что вы делаете при ходьбе.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Рекламный блок Ozon -->
+        <div class="ad-container">
+            <h3 class="ad-title"><i class="fas fa-gem"></i> Продолжайте свое приключение!</h3>
+            <p class="ad-subtitle">Товары, которые помогут вам в поисках сокровищ</p>
+            <div class="ad-products">
+                <a href="https://www.ozon.ru/category/knigi-16500/" target="_blank" class="ad-product">
+                    <span class="ad-product-badge">-30%</span>
+                    <img src="https://ir.ozone.ru/s3/multimedia-1/wc1000/6620899901.jpg" alt="Книга 'Тайны древних цивилизаций'" class="ad-product-image">
+                    <div class="ad-product-info">
+                        <div class="ad-product-title">Книга "Тайны древних цивилизаций"</div>
+                        <div>
+                            <span class="ad-product-price">599 ₽</span>
+                            <span class="ad-product-old-price">899 ₽</span>
+                        </div>
+                        <a href="https://www.ozon.ru/category/knigi-16500/" target="_blank" class="ad-product-button">Купить на Ozon</a>
+                    </div>
+                </a>
+                
+                <a href="https://www.ozon.ru/category/fonari-15518/" target="_blank" class="ad-product">
+                    <span class="ad-product-badge">Хит</span>
+                    <img src="https://ir.ozone.ru/s3/multimedia-1/wc1000/6623625733.jpg" alt="Мощный фонарь" class="ad-product-image">
+                    <div class="ad-product-info">
+                        <div class="ad-product-title">Фонарь тактический 1000 люмен</div>
+                        <div>
+                            <span class="ad-product-price">1 299 ₽</span>
+                        </div>
+                        <a href="https://www.ozon.ru/category/fonari-15518/" target="_blank" class="ad-product-button">Купить на Ozon</a>
+                    </div>
+                </a>
+                
+                <a href="https://www.ozon.ru/category/golovolomki-15768/" target="_blank" class="ad-product">
+                    <img src="https://ir.ozone.ru/s3/multimedia-1/wc1000/6603815659.jpg" alt="Набор головоломок" class="ad-product-image">
+                    <div class="ad-product-info">
+                        <div class="ad-product-title">Набор металлических головоломок</div>
+                        <div>
+                            <span class="ad-product-price">899 ₽</span>
+                        </div>
+                        <a href="https://www.ozon.ru/category/golovolomki-15768/" target="_blank" class="ad-product-button">Купить на Ozon</a>
+                    </div>
+                </a>
+                
+                <a href="https://www.ozon.ru/category/kompaktnye-zerkalnye-fotoapparaty-16982/" target="_blank" class="ad-product">
+                    <span class="ad-product-badge">Новинка</span>
+                    
+                    <div class="ad-product-info">
+                        <div class="ad-product-title">Зеркальный фотоаппарат для путешествий</div>
+                        <div>
+                            <span class="ad-product-price">24 999 ₽</span>
+                            <span class="ad-product-old-price">29 999 ₽</span>
+                        </div>
+                        <a href="https://www.ozon.ru/category/kompaktnye-zerkalnye-fotoapparaty-16982/" target="_blank" class="ad-product-button">Купить на Ozon</a>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Блок доната -->
+        <div class="donate-container">
+            <h3 class="donate-title"><i class="fas fa-heart"></i> Поддержите создателя квеста!</h3>
+            <p class="donate-subtitle">Если вам понравилось это приключение, вы можете отблагодарить автора</p>
+            <div class="donate-methods">
+                <div class="donate-method sber" onclick="donate('sber')">
+                    <i class="fab fa-cc-visa"></i>
+                    <span>Сбербанк</span>
+                </div>
+                <div class="donate-method tinkoff" onclick="donate('tinkoff')">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Тинькофф</span>
+                </div>
+                <div class="donate-method yoomoney" onclick="donate('yoomoney')">
+                    <i class="fas fa-wallet"></i>
+                    <span>ЮMoney</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Таблица лидеров -->
+        <div class="leaderboard-container">
+            <h3 class="leaderboard-title"><i class="fas fa-trophy"></i> Таблица лидеров</h3>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Имя</th>
+                        <th>Время</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <!-- Заполняется JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-lock"></i> "Тайна Волшебного Разума" — интеллектуальная собственность</p>
+            <p><i class="fas fa-copyright"></i> 2025 Все права защищены. Копирование запрещено.</p>
+            <p class="copyright">Сайт создан в образовательных целях</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Глобальные переменные
+        let timerInterval;
+        let seconds = 0;
+        let completedLevels = 0;
+        let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Счетчик посещений
+            initVisitorCounter();
+            
+            // Таймер
+            initTimer();
+            
+            // Таблица лидеров
+            updateLeaderboard();
+            
+            // Логика квеста
+            initQuestLogic();
+        });
+        
+        // Функция инициализации счетчика посещений
+        function initVisitorCounter() {
+            if (!localStorage.getItem('visitorCount')) {
+                localStorage.setItem('visitorCount', '0');
+            }
+            
+            let count = parseInt(localStorage.getItem('visitorCount'));
+            count++;
+            localStorage.setItem('visitorCount', count.toString());
+            
+            const counterElement = document.getElementById('visitorCount');
+            let displayedCount = 0;
+            const counterInterval = setInterval(() => {
+                if (displayedCount < count) {
+                    displayedCount++;
+                    counterElement.textContent = displayedCount;
+                } else {
+                    clearInterval(counterInterval);
+                }
+            }, 50);
+        }
+        
+        // Функция инициализации таймера
+        function initTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+        
+        // Функция обновления отображения таймера
+        function updateTimerDisplay() {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            document.getElementById('timer').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Функция обновления таблицы лидеров
+        function updateLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            
+            // Сортируем по времени (от меньшего к большему)
+            leaderboard.sort((a, b) => a.time - b.time);
+            
+            // Ограничиваем топ-10
+            const top10 = leaderboard.slice(0, 10);
+            
+            if (top10.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">Пока нет рекордов</td></tr>';
+                return;
+            }
+            
+            top10.forEach((player, index) => {
+                const hours = Math.floor(player.time / 3600);
+                const minutes = Math.floor((player.time % 3600) / 60);
+                const secs = player.time % 60;
+                
+                const timeString = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="leaderboard-rank">${index + 1}</td>
+                    <td class="leaderboard-name">${player.name}</td>
+                    <td class="leaderboard-time">${timeString}</td>
+                `;
+                
+                if (index === 0) {
+                    row.style.fontWeight = 'bold';
+                    row.querySelector('.leaderboard-rank').innerHTML = '🥇';
+                } else if (index === 1) {
+                    row.style.fontWeight = 'bold';
+                    row.querySelector('.leaderboard-rank').innerHTML = '🥈';
+                } else if (index === 2) {
+                    row.style.fontWeight = 'bold';
+                    row.querySelector('.leaderboard-rank').innerHTML = '🥉';
+                }
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Функция добавления игрока в таблицу лидеров
+        function addToLeaderboard(name, time) {
+            leaderboard.push({ name, time });
+            localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+            updateLeaderboard();
+        }
+        
+        // Функция инициализации логики квеста
+        function initQuestLogic() {
+            const progressBar = document.getElementById('progress');
+            const totalLevels = document.querySelectorAll('.level').length;
+            
+            // Обработчики для кнопок подсказок
+            document.querySelectorAll('.hint-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const hint = this.nextElementSibling;
+                    hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+                });
+            });
+            
+            // Обработчики для кнопок проверки ответов
+            document.querySelectorAll('.submit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const level = this.closest('.level');
+                    const input = level.querySelector('.answer-input');
+                    const correctAnswer = input.dataset.answer.toLowerCase();
+                    const userAnswer = input.value.trim().toLowerCase();
+                    
+                    if (userAnswer === correctAnswer) {
+                        // Анимация успеха
+                        level.style.borderColor = '#2ecc71';
+                        level.style.boxShadow = '0 0 20px rgba(46, 204, 113, 0.5)';
+                        
+                        setTimeout(() => {
+                            alert('✅ Правильно! Вы прошли этот уровень!');
+                            level.classList.add('completed');
+                            
+                            // Разблокируем следующий уровень
+                            const nextLevel = level.nextElementSibling;
+                            if (nextLevel && nextLevel.classList.contains('level')) {
+                                nextLevel.classList.remove('locked');
+                                nextLevel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }
+                            
+                            // Обновляем прогресс
+                            completedLevels++;
+                            updateProgress();
+                            
+                            // Проверяем, завершен ли квест
+                            if (completedLevels === totalLevels) {
+                                completeQuest();
+                            }
+                            
+                            // Сбрасываем стили
+                            setTimeout(() => {
+                                level.style.borderColor = '';
+                                level.style.boxShadow = '';
+                            }, 1000);
+                        }, 300);
+                    } else {
+                        // Анимация ошибки
+                        input.style.borderColor = '#e74c3c';
+                        input.style.boxShadow = '0 0 10px rgba(231, 76, 60, 0.5)';
+                        setTimeout(() => {
+                            input.style.borderColor = '';
+                            input.style.boxShadow = '';
+                        }, 1000);
+                        
+                        alert('❌ Неверно! Попробуйте еще раз или воспользуйтесь подсказкой.');
+                    }
+                });
+            });
+            
+            // Функция обновления прогресса
+            function updateProgress() {
+                const progress = (completedLevels / totalLevels) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            // Функция завершения квеста
+            function completeQuest() {
+                clearInterval(timerInterval);
+                
+                // Показываем модальное окно с поздравлением
+                const congratsHTML = `
+                    <div style="
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0, 0, 0, 0.9);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        z-index: 1000;
+                        flex-direction: column;
+                        text-align: center;
+                        padding: 2rem;
+                    ">
+                        <h1 style="
+                            font-size: 3rem;
+                            color: #f1c40f;
+                            margin-bottom: 2rem;
+                            text-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+                        ">
+                            🎉 Поздравляем!
+                        </h1>
+                        <p style="
+                            font-size: 1.5rem;
+                            color: white;
+                            max-width: 600px;
+                            margin-bottom: 2rem;
+                            line-height: 1.6;
+                        ">
+                            Вы раскрыли <span style="color: #f1c40f;">Тайну Проклятого Алмаза</span>!<br>
+                            Ваше время: <span id="final-time" style="font-weight: bold;">${formatTime(seconds)}</span>
+                        </p>
+                        
+                        <div style="
+                            background: rgba(255, 255, 255, 0.1);
+                            padding: 1.5rem;
+                            border-radius: 10px;
+                            margin-bottom: 2rem;
+                            width: 100%;
+                            max-width: 400px;
+                        ">
+                            <label for="player-name" style="
+                                display: block;
+                                margin-bottom: 0.5rem;
+                                font-size: 1.1rem;
+                            ">
+                                Введите ваше имя для таблицы лидеров:
+                            </label>
+                            <input type="text" id="player-name" style="
+                                width: 100%;
+                                padding: 0.8rem;
+                                border-radius: 5px;
+                                border: none;
+                                margin-bottom: 1rem;
+                                font-size: 1rem;
+                            " placeholder="Ваше имя">
+                            <button onclick="saveResult()" style="
+                                padding: 1rem 2rem;
+                                background: linear-gradient(45deg, #f1c40f, #e67e22);
+                                border: none;
+                                border-radius: 5px;
+                                color: black;
+                                font-weight: bold;
+                                font-size: 1.2rem;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                width: 100%;
+                            ">
+                                Сохранить результат
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.insertAdjacentHTML('beforeend', congratsHTML);
+                
+                // Добавляем глобальную функцию для сохранения результата
+                window.saveResult = function() {
+                    const playerName = document.getElementById('player-name').value.trim();
+                    
+                    if (!playerName) {
+                        alert('Пожалуйста, введите ваше имя!');
+                        return;
+                    }
+                    
+                    addToLeaderboard(playerName, seconds);
+                    
+                    // Закрываем модальное окно
+                    document.querySelector('div[style*="position: fixed; top: 0; left: 0;"]').remove();
+                    
+                    // Показываем сообщение об успехе
+                    alert(`Ваш результат сохранен, ${playerName}! Теперь вы в таблице лидеров!`);
+                    
+                    // Прокручиваем к таблице лидеров
+                    document.querySelector('.leaderboard-container').scrollIntoView({ behavior: 'smooth' });
+                };
+            }
+            
+            // Функция форматирования времени
+            function formatTime(totalSeconds) {
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const secs = totalSeconds % 60;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            
+            // Инициализация прогресса
+            updateProgress();
+        }
+        
+        // Функция для доната (открывает красивое окно)
+        window.donate = function(method) {
+            let title = '';
+            let message = '';
+            let icon = '';
+            let color = '';
+            
+            switch(method) {
+                case 'sber':
+                    title = 'Сбербанк';
+                    message = 'Перевод по номеру карты:<br><strong>2202 2023 XXXX XXXX</strong><br><br>Или по номеру телефона:<br><strong>+7 (XXX) XXX-XX-XX</strong><br><br>Получатель: <strong>Волшебник.</strong>';
+                    icon = 'fab fa-cc-visa';
+                    color = '#1A9F29';
+                    break;
+                case 'tinkoff':
+                    title = 'Тинькофф';
+                    message = 'Перевод по номеру карты:<br><strong>5536 9137 XXXX XXXX</strong><br><br>Или по ссылке:<br><a href="https://www.tinkoff.ru/cf/7JX8x9Y0z1K" target="_blank" style="color: #FFDD2D;">tinkoff.ru/cf/7JX8x9Y0z1K</a><br><br>Получатель: <strong>Волшебник.</strong>';
+                    icon = 'fas fa-credit-card';
+                    color = '#FFDD2D';
+                    break;
+                case 'yoomoney':
+                    title = 'ЮMoney';
+                    message = 'Перевод по номеру кошелька:<br><strong>4100 1234 5678 9012</strong><br><br>Или по ссылке:<br><a href="https://yoomoney.ru/to/410011234567890" target="_blank" style="color: #7B68EE;">yoomoney.ru/to/410011234567890</a><br><br>Получатель: <strong>ИВолшебник.</strong>';
+                    icon = 'fas fa-wallet';
+                    color = '#7B68EE';
+                    break;
+            }
+            
+            // Создаем красивое модальное окно
+            const modalHTML = `
+                <div style="
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.8);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                ">
+                    <div style="
+                        background: #1a1a2e;
+                        border-radius: 15px;
+                        padding: 2rem;
+                        max-width: 500px;
+                        width: 90%;
+                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+                        border-top: 5px solid ${color};
+                        position: relative;
+                        animation: fadeIn 0.3s ease;
+                    ">
+                        <div style="
+                            position: absolute;
+                            top: -20px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            width: 50px;
+                            height: 50px;
+                            background: ${color};
+                            border-radius: 50%;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            font-size: 1.5rem;
+                            color: white;
+                            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                        ">
+                            <i class="${icon}"></i>
+                        </div>
+                        
+                        <h2 style="
+                            color: ${color};
+                            text-align: center;
+                            margin-top: 1.5rem;
+                            margin-bottom: 1rem;
+                        ">
+                            ${title}
+                        </h2>
+                        
+                        <div style="
+                            background: rgba(255, 255, 255, 0.05);
+                            padding: 1.5rem;
+                            border-radius: 10px;
+                            margin-bottom: 1.5rem;
+                            font-size: 1.1rem;
+                            line-height: 1.6;
+                        ">
+                            ${message}
+                        </div>
+                        
+                        <div style="
+                            text-align: center;
+                            margin-top: 1rem;
+                            font-style: italic;
+                            opacity: 0.8;
+                        ">
+                            Спасибо за вашу поддержку! 💛
+                        </div>
+                        
+                        <button onclick="this.parentNode.parentNode.remove()" style="
+                            display: block;
+                            margin: 1.5rem auto 0;
+                            padding: 0.8rem 1.5rem;
+                            background: ${color};
+                            border: none;
+                            border-radius: 5px;
+                            color: ${method === 'tinkoff' ? '#333' : 'white'};
+                            font-weight: bold;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                        ">
+                            Закрыть
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Добавляем стили для анимации
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        };
+    </script>
+</body>
+</html>
